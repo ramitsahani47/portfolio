@@ -1,14 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { IconCode } from './Icons';
+import { IconCode, IconCheck, IconTerminal } from './Icons';
 
 export const SplashScreen = ({ onComplete }) => {
+  const [displayedLines, setDisplayedLines] = useState([]);
   const [progress, setProgress] = useState(0);
-  const [typedText, setTypedText] = useState('');
   const [isFading, setIsFading] = useState(false);
   const [isMounted, setIsMounted] = useState(true);
   const canvasRef = useRef(null);
 
-  const tagline = 'Building High-Performance Mobile Applications';
+  const terminalSteps = [
+    { text: 'Initializing Portfolio...', color: 'var(--sky-accent)' },
+    { text: 'Loading React Components...', color: '#61dafb' },
+    { text: 'Connecting Firebase...', color: '#ffca28' },
+    { text: 'Compiling Experience...', color: 'var(--violet-accent)' },
+    { text: 'Loading Projects...', color: 'var(--cyan-accent)' },
+    { text: 'Ready...', color: 'var(--emerald-accent)', isReady: true },
+  ];
 
   // Lock scroll during splash screen
   useEffect(() => {
@@ -19,50 +26,32 @@ export const SplashScreen = ({ onComplete }) => {
     };
   }, []);
 
-  // Progress Bar Timer & Typing Effect
+  // Step-by-step Terminal Execution Timer
   useEffect(() => {
-    const duration = 2400; // Total display duration in ms before fade
-    const intervalTime = 20;
-    const increment = 100 / (duration / intervalTime);
+    const stepInterval = 320; // Time per line in ms (~1.9s total for 6 lines)
+    const fadeOutDelay = 2400; // Trigger fade out at 2.4s
+    const completeDelay = 2850; // Total completion time
 
-    const progressTimer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(progressTimer);
-          return 100;
-        }
-        return prev + increment;
-      });
-    }, intervalTime);
+    // Line printing timer
+    terminalSteps.forEach((step, idx) => {
+      setTimeout(() => {
+        setDisplayedLines((prev) => [...prev, step]);
+        setProgress(((idx + 1) / terminalSteps.length) * 100);
+      }, 200 + idx * stepInterval);
+    });
 
-    // Typing effect start after name animates (approx 400ms)
-    let charIndex = 0;
-    const typingDelay = setTimeout(() => {
-      const typingTimer = setInterval(() => {
-        if (charIndex < tagline.length) {
-          setTypedText(tagline.substring(0, charIndex + 1));
-          charIndex++;
-        } else {
-          clearInterval(typingTimer);
-        }
-      }, 35);
-
-      return () => clearInterval(typingTimer);
-    }, 400);
-
-    // Trigger Fade Out & Completion
+    // Fade Out Trigger
     const fadeTimer = setTimeout(() => {
       setIsFading(true);
-    }, duration);
+    }, fadeOutDelay);
 
+    // Unmount Trigger
     const completeTimer = setTimeout(() => {
       setIsMounted(false);
       if (onComplete) onComplete();
-    }, duration + 500); // 500ms fade transition duration
+    }, completeDelay);
 
     return () => {
-      clearInterval(progressTimer);
-      clearTimeout(typingDelay);
       clearTimeout(fadeTimer);
       clearTimeout(completeTimer);
     };
@@ -83,7 +72,6 @@ export const SplashScreen = ({ onComplete }) => {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Check reduced motion preference
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const particleCount = prefersReducedMotion ? 10 : 35;
 
@@ -92,7 +80,7 @@ export const SplashScreen = ({ onComplete }) => {
       y: Math.random() * canvas.height,
       radius: Math.random() * 2 + 1,
       color: Math.random() > 0.5 ? 'rgba(56, 189, 248, ' : 'rgba(139, 92, 246, ',
-      alpha: Math.random() * 0.5 + 0.25,
+      alpha: Math.random() * 0.4 + 0.2,
       speedY: -(Math.random() * 0.7 + 0.3),
       speedX: (Math.random() - 0.5) * 0.4,
     }));
@@ -135,7 +123,7 @@ export const SplashScreen = ({ onComplete }) => {
   return (
     <div
       role="status"
-      aria-label="Loading Ramit Sahani Portfolio"
+      aria-label="Loading Ramit Sahani Developer Terminal"
       style={{
         position: 'fixed',
         inset: 0,
@@ -146,16 +134,16 @@ export const SplashScreen = ({ onComplete }) => {
         backgroundColor: '#07090e',
         opacity: isFading ? 0 : 1,
         transform: isFading ? 'scale(1.02)' : 'scale(1)',
-        transition: 'opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
+        transition: 'opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1), transform 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
         pointerEvents: isFading ? 'none' : 'auto',
         overflow: 'hidden',
         padding: '20px',
       }}
     >
-      {/* Background Animated Gradient Aura */}
-      <div className="splash-bg-gradient" />
+      {/* Dynamic Background Ambient Glow Aura */}
+      <div className="terminal-splash-bg" />
 
-      {/* Canvas Particles */}
+      {/* Floating Canvas Particles */}
       <canvas
         ref={canvasRef}
         style={{
@@ -165,53 +153,96 @@ export const SplashScreen = ({ onComplete }) => {
         }}
       />
 
-      {/* Main Glassmorphic Card with Soft Blue Glow */}
-      <div className="splash-card">
-        {/* Animated Brand Logo Icon */}
-        <div className="splash-logo-wrapper">
-          <div className="splash-logo-pulse-ring" />
-          <div className="splash-logo-box">
-            <IconCode size={36} />
+      {/* Main Glassmorphic Terminal Window Container */}
+      <div className="terminal-window">
+        {/* Terminal Header Bar */}
+        <div className="terminal-header">
+          {/* Window Control Buttons */}
+          <div className="terminal-dots">
+            <span className="dot dot-red" />
+            <span className="dot dot-yellow" />
+            <span className="dot dot-green" />
+          </div>
+
+          {/* Terminal Title & Icon */}
+          <div className="terminal-title">
+            <IconTerminal size={14} style={{ color: 'var(--sky-accent)' }} />
+            <span>ramit@portfolio:~ (zsh)</span>
+          </div>
+
+          {/* Status Indicator */}
+          <div className="terminal-badge">
+            <span className="terminal-badge-dot" />
+            <span>BUILDING</span>
           </div>
         </div>
 
-        {/* Developer Name */}
-        <h1 className="splash-name">
-          Ramit <span className="splash-name-highlight">Sahani</span>
-        </h1>
-
-        {/* Subtitle / Role */}
-        <div className="splash-subtitle">React Native Developer</div>
-
-        {/* Tagline with Typing Animation */}
-        <div className="splash-tagline">
-          <span>{typedText}</span>
-          <span className="splash-cursor">|</span>
+        {/* Developer Header Banner inside Window */}
+        <div className="terminal-brand-banner">
+          <div className="terminal-brand-icon">
+            <IconCode size={20} />
+          </div>
+          <div>
+            <div className="terminal-brand-name">
+              Ramit <span style={{ color: 'var(--sky-accent)' }}>Sahani</span>
+            </div>
+            <div className="terminal-brand-sub">React Native Developer</div>
+          </div>
         </div>
 
-        {/* Bottom Loading Progress Indicator */}
-        <div className="splash-loader-container">
-          <div className="splash-loader-header">
-            <span>INITIALIZING EXPERIENCE</span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>{Math.min(100, Math.round(progress))}%</span>
-          </div>
-
-          <div className="splash-progress-track">
+        {/* Terminal Console Output Area */}
+        <div className="terminal-body">
+          {displayedLines.map((step, idx) => (
             <div
-              className="splash-progress-fill"
+              key={idx}
+              className="terminal-line"
+              style={{
+                animation: 'terminalLineFade 0.25s ease-out forwards',
+              }}
+            >
+              <span className="terminal-prompt">&gt;</span>
+              <span style={{ color: step.color, fontWeight: step.isReady ? 700 : 500 }}>
+                {step.text}
+              </span>
+              {step.isReady && (
+                <span className="ready-badge">
+                  <IconCheck size={12} />
+                  <span>SUCCESS</span>
+                </span>
+              )}
+            </div>
+          ))}
+
+          {/* Active Terminal Cursor */}
+          <div className="terminal-cursor-line">
+            <span className="terminal-prompt">&gt;</span>
+            <span className="terminal-cursor" />
+          </div>
+        </div>
+
+        {/* Terminal Footer with Loader & Progress Bar */}
+        <div className="terminal-footer">
+          <div className="terminal-progress-info">
+            <span>STATUS: {progress >= 100 ? 'COMPLETE' : 'LOADING'}</span>
+            <span style={{ fontFamily: 'var(--font-mono)' }}>{Math.round(progress)}%</span>
+          </div>
+
+          <div className="terminal-progress-track">
+            <div
+              className="terminal-progress-fill"
               style={{ width: `${Math.min(100, progress)}%` }}
             />
           </div>
         </div>
       </div>
 
-      {/* Responsive Styles & GPU Keyframe Animations */}
+      {/* Embedded Terminal Styles & GPU Animations */}
       <style>{`
-        .splash-bg-gradient {
+        .terminal-splash-bg {
           position: absolute;
           inset: -50%;
-          background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, rgba(139, 92, 246, 0.08) 35%, rgba(7, 9, 14, 0.95) 70%);
-          animation: splashGradientRotate 12s linear infinite;
+          background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, rgba(139, 92, 246, 0.08) 35%, rgba(7, 9, 14, 0.96) 70%);
+          animation: splashGradientRotate 14s linear infinite;
           pointer-events: none;
         }
 
@@ -220,30 +251,26 @@ export const SplashScreen = ({ onComplete }) => {
           100% { transform: rotate(360deg); }
         }
 
-        .splash-card {
+        .terminal-window {
           position: relative;
           z-index: 2;
           width: 100%;
-          max-width: 480px;
-          background: rgba(15, 23, 42, 0.75);
+          max-width: 540px;
+          background: rgba(10, 15, 26, 0.92);
           backdrop-filter: blur(24px);
           -webkit-backdrop-filter: blur(24px);
-          border: 1px solid rgba(56, 189, 248, 0.3);
-          border-radius: 24px;
-          padding: clamp(28px, 6vw, 42px) clamp(20px, 5vw, 36px);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          text-align: center;
-          box-shadow: 0 0 50px rgba(56, 189, 248, 0.25), 0 20px 40px rgba(0, 0, 0, 0.6);
-          animation: splashCardAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          border: 1px solid rgba(56, 189, 248, 0.35);
+          border-radius: 18px;
+          box-shadow: 0 0 60px rgba(56, 189, 248, 0.22), 0 25px 50px rgba(0, 0, 0, 0.75);
+          overflow: hidden;
+          animation: terminalWindowAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
           will-change: transform, opacity;
         }
 
-        @keyframes splashCardAppear {
+        @keyframes terminalWindowAppear {
           0% {
             opacity: 0;
-            transform: scale(0.9) translateY(20px);
+            transform: scale(0.92) translateY(24px);
           }
           100% {
             opacity: 1;
@@ -251,155 +278,220 @@ export const SplashScreen = ({ onComplete }) => {
           }
         }
 
-        .splash-logo-wrapper {
-          position: relative;
-          width: 72px;
-          height: 72px;
-          margin-bottom: 20px;
+        .terminal-header {
+          background: rgba(15, 23, 42, 0.95);
+          padding: 12px 18px;
           display: flex;
           align-items: center;
-          justify-content: center;
+          justify-content: space-between;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
-        .splash-logo-pulse-ring {
-          position: absolute;
-          inset: -6px;
-          border-radius: 20px;
-          background: linear-gradient(135deg, rgba(56, 189, 248, 0.6), rgba(139, 92, 246, 0.6));
-          filter: blur(10px);
-          opacity: 0.7;
-          animation: splashPulseGlow 2.5s ease-in-out infinite;
+        .terminal-dots {
+          display: flex;
+          align-items: center;
+          gap: 8px;
         }
 
-        @keyframes splashPulseGlow {
-          0%, 100% { opacity: 0.5; transform: scale(1); }
-          50% { opacity: 0.95; transform: scale(1.08); }
+        .dot {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          display: inline-block;
+        }
+        .dot-red { background: #ff5f56; box-shadow: 0 0 6px rgba(255, 95, 86, 0.5); }
+        .dot-yellow { background: #ffbd2e; box-shadow: 0 0 6px rgba(255, 189, 46, 0.5); }
+        .dot-green { background: #27c93f; box-shadow: 0 0 6px rgba(39, 201, 63, 0.5); }
+
+        .terminal-title {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-family: var(--font-mono);
+          font-size: 0.78rem;
+          color: var(--text-secondary);
+          letter-spacing: 0.03em;
         }
 
-        .splash-logo-box {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          border-radius: 18px;
-          background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
-          border: 1px solid rgba(56, 189, 248, 0.5);
+        .terminal-badge {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-family: var(--font-mono);
+          font-size: 0.68rem;
+          color: var(--sky-accent);
+          background: rgba(56, 189, 248, 0.1);
+          padding: 3px 8px;
+          border-radius: 9999px;
+          border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .terminal-badge-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: var(--sky-accent);
+          box-shadow: 0 0 8px var(--sky-accent);
+          animation: terminalPulse 1.2s infinite alternate;
+        }
+
+        @keyframes terminalPulse {
+          0% { opacity: 0.4; }
+          100% { opacity: 1; }
+        }
+
+        .terminal-brand-banner {
+          padding: 16px 22px 12px 22px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+          background: rgba(15, 23, 42, 0.4);
+        }
+
+        .terminal-brand-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.2));
+          border: 1px solid rgba(56, 189, 248, 0.4);
           display: flex;
           align-items: center;
           justify-content: center;
           color: var(--sky-accent);
-          box-shadow: inset 0 0 15px rgba(56, 189, 248, 0.2);
-          animation: splashLogoScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+          box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
         }
 
-        @keyframes splashLogoScale {
-          0% { transform: scale(0.5); opacity: 0; }
+        .terminal-brand-name {
+          font-family: var(--font-heading);
+          font-weight: 800;
+          font-size: 1.2rem;
+          line-height: 1.1;
+          color: var(--text-primary);
+        }
+
+        .terminal-brand-sub {
+          font-family: var(--font-mono);
+          font-size: 0.725rem;
+          color: var(--text-muted);
+        }
+
+        .terminal-body {
+          padding: 20px 22px;
+          min-height: 210px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          font-family: var(--font-mono);
+          font-size: clamp(0.825rem, 2vw, 0.925rem);
+          line-height: 1.5;
+        }
+
+        .terminal-line {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+
+        @keyframes terminalLineFade {
+          0% { opacity: 0; transform: translateX(-6px); }
+          100% { opacity: 1; transform: translateX(0); }
+        }
+
+        .terminal-prompt {
+          color: var(--sky-accent);
+          font-weight: 700;
+          user-select: none;
+        }
+
+        .ready-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          background: rgba(16, 185, 129, 0.15);
+          border: 1px solid rgba(16, 185, 129, 0.4);
+          color: var(--emerald-accent);
+          padding: 2px 8px;
+          border-radius: 6px;
+          font-size: 0.7rem;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+          animation: readyPulse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes readyPulse {
+          0% { transform: scale(0.7); opacity: 0; }
           100% { transform: scale(1); opacity: 1; }
         }
 
-        .splash-name {
-          font-family: var(--font-heading);
-          font-weight: 800;
-          font-size: clamp(1.75rem, 4vw, 2.3rem);
-          line-height: 1.2;
-          color: var(--text-primary);
-          margin-bottom: 6px;
-          animation: splashSlideUp 0.6s ease-out 0.15s both;
-        }
-
-        .splash-name-highlight {
-          color: var(--sky-accent);
-          background: linear-gradient(135deg, #38bdf8 0%, #8b5cf6 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .splash-subtitle {
-          font-family: var(--font-heading);
-          font-weight: 600;
-          font-size: clamp(0.95rem, 2.2vw, 1.1rem);
-          color: var(--sky-accent);
-          margin-bottom: 12px;
-          letter-spacing: 0.02em;
-          animation: splashSlideUp 0.6s ease-out 0.25s both;
-        }
-
-        .splash-tagline {
-          font-family: var(--font-mono);
-          font-size: clamp(0.8rem, 1.8vw, 0.9rem);
-          color: var(--text-secondary);
-          min-height: 28px;
-          margin-bottom: 28px;
+        .terminal-cursor-line {
           display: flex;
           align-items: center;
-          justify-content: center;
-          animation: splashSlideUp 0.6s ease-out 0.35s both;
+          gap: 10px;
+          margin-top: 2px;
         }
 
-        .splash-cursor {
-          color: var(--sky-accent);
-          margin-left: 2px;
-          animation: splashBlink 0.8s infinite;
-          font-weight: 700;
+        .terminal-cursor {
+          display: inline-block;
+          width: 8px;
+          height: 16px;
+          background: var(--sky-accent);
+          box-shadow: 0 0 8px var(--sky-accent);
+          animation: terminalBlink 0.7s infinite;
         }
 
-        @keyframes splashBlink {
+        @keyframes terminalBlink {
           0%, 100% { opacity: 0; }
           50% { opacity: 1; }
         }
 
-        @keyframes splashSlideUp {
-          0% { opacity: 0; transform: translateY(14px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .splash-loader-container {
-          width: 100%;
+        .terminal-footer {
+          padding: 14px 22px 18px 22px;
+          background: rgba(15, 23, 42, 0.6);
+          border-top: 1px solid rgba(255, 255, 255, 0.06);
           display: flex;
           flex-direction: column;
           gap: 8px;
-          animation: splashSlideUp 0.6s ease-out 0.45s both;
         }
 
-        .splash-loader-header {
+        .terminal-progress-info {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          font-size: 0.725rem;
+          font-size: 0.7rem;
           color: var(--text-muted);
           font-family: var(--font-mono);
-          letter-spacing: 0.08em;
           font-weight: 600;
+          letter-spacing: 0.05em;
         }
 
-        .splash-progress-track {
+        .terminal-progress-track {
           width: 100%;
-          height: 6px;
+          height: 5px;
           background: rgba(255, 255, 255, 0.08);
           border-radius: 9999px;
           overflow: hidden;
-          position: relative;
           border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .splash-progress-fill {
+        .terminal-progress-fill {
           height: 100%;
-          background: linear-gradient(90deg, #38bdf8 0%, #06b6d4 50%, #8b5cf6 100%);
+          background: linear-gradient(90deg, var(--sky-accent) 0%, var(--cyan-accent) 50%, var(--emerald-accent) 100%);
           border-radius: 9999px;
           box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
-          transition: width 0.03s linear;
+          transition: width 0.25s ease-out;
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .splash-bg-gradient,
-          .splash-logo-pulse-ring,
-          .splash-card,
-          .splash-name,
-          .splash-subtitle,
-          .splash-tagline,
-          .splash-loader-container {
+          .terminal-splash-bg,
+          .terminal-window,
+          .terminal-line,
+          .ready-badge {
             animation: none !important;
           }
-          .splash-card {
+          .terminal-window {
             opacity: 1;
             transform: none;
           }
